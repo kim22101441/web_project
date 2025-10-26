@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADO | Universal Music Japan</title>
+    
+    <!-- 외부 CSS 파일 연결 -->
+    <link rel="stylesheet" href="./style.css">
+    
+    <!-- Google Fonts 연결 - ADO 웹사이트와 유사한 폰트 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500;700&family=Montserrat:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- YouTube API 스크립트 -->
+    <script src="https://apis.google.com/js/api.js"></script>
+</head>
+<body>
+    <!-- 고정 헤더 -->
+    <header class="main-header">
+        <div class="logo">
+            <span class="logo-text">ADO</span>
+            <span class="logo-subtitle">MY PRIVATE MUSIC DISK</span>
+        </div>
+        <nav class="main-nav">
+            <a href="#hero-section" class="nav-link active">HOME</a>
+            <a href="#news-section" class="nav-link">NEWS</a>
+            <!-- DISCOGRAPHY removed -->
+            <a href="#music-search-section" class="nav-link">MUSIC</a>
+            <a href="#playlist-section" class="nav-link">PLAYLIST</a>
+        </nav>
+        <div class="header-actions">
+            <button id="login-btn" class="login-btn" onclick="openAuthModal()">로그인</button>
+            <div id="user-menu-toggle" class="user-menu-toggle" style="display: none;" onclick="toggleUserMenu()">
+                <span id="user-avatar">👤</span>
+            </div>
+            <button id="profile-btn" class="profile-btn" style="display: none;" onclick="openSupporterProfile()">
+                <span class="profile-icon">⭐</span>
+                <span class="profile-text">프로필</span>
+            </button>
+        </div>
+        <div class="menu-toggle" id="menu-toggle">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </header>
+
+    <!-- In-page embedded player modal -->
+    <div id="player-modal" class="player-modal" aria-hidden="true">
+        <div class="player-overlay" id="player-overlay"></div>
+        <div class="player-container" role="dialog" aria-modal="true" aria-label="Video player">
+            <button class="player-close" id="player-close" aria-label="Close player">✕</button>
+            <div id="player-inner" class="player-inner">
+                <!-- iframe will be injected here -->
+            </div>
+            <!-- 플레이리스트 컨트롤 -->
+            <div id="playlist-controls" class="playlist-controls" style="display: none;">
+                <button id="prev-btn" class="control-btn" onclick="playPreviousVideo()" title="이전 곡">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="11,19 2,12 11,5"></polygon>
+                        <path d="M22,19V5"></path>
+                    </svg>
+                </button>
+                <button id="next-btn" class="control-btn" onclick="playNextVideo()" title="다음 곡">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="13,19 22,12 13,5"></polygon>
+                        <path d="M2,19V5"></path>
+                    </svg>
+                </button>
+                <button id="autoplay-btn" class="control-btn" onclick="toggleAutoPlay()" title="자동 재생 토글">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9 9 4.03 9 9z"></path>
+                        <path d="M12 8v8"></path>
+                        <path d="M8 12h8"></path>
+                    </svg>
+                </button>
+                <div id="playlist-info" class="playlist-info">
+                    <span id="current-track">곡 정보</span>
+                    <span id="playlist-progress">1 / 1</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 메인 콘텐츠 -->
+    <main>
+        <!-- 히어로 섹션 -->
+        <section id="hero-section" class="hero">
+            <div class="hero-background">
+                <!-- Top hero image (single, full-bleed) -->
+                <img class="hero-top-img" src="https://www.universal-music.co.jp/ado/wp-content/uploads/sites/3692/2025/07/YODAKA_UMHP-banner3.jpg" alt="Ado Yodaka banner">
+                <div class="hero-overlay"></div>
+                <div class="floating-elements">
+                    <div class="floating-note note-1">♪</div>
+                    <div class="floating-note note-2">♫</div>
+                    <div class="floating-note note-3">♪</div>
+                    <div class="floating-note note-4">♫</div>
+                </div>
+            </div>
+            <div class="hero-content">
+                <div class="hero-logo-container">
+                    <div class="hero-logo">
+                        <span class="logo-main">ADO</span>
+                        <div class="logo-accent">
+                            <div class="blue-rose"></div>
+                            <div class="golden-ribbon"></div>
+                        </div>
+                    </div>
+                </div>
+                <h1 class="hero-title">ADO</h1>
+                <p class="hero-subtitle">일본의 우타이테의 가수 ADO의 음악을 검색하고 들어보세요.</p>
+                <div class="hero-top-banner">
+                    <span class="badge">SPECIAL LIVE 2024</span>
+                    <a href="#tour-section" class="hero-cta">Learn more</a>
+                </div>
+                <div class="hero-buttons">
+                    <button class="cta-button primary" onclick="scrollToSection('music-search')">
+                        <span class="button-icon">🎵</span>
+                        <span>음악 검색 (音楽を探す)</span>
+                    </button>
+                    <button class="cta-button secondary" onclick="scrollToSection('playlist')">
+                        <span class="button-icon">📀</span>
+                        <span>(플레이리스트 바로 가기) プレイリスト</span>
+                    </button>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <span class="stat-number">5</span>
+                        <span class="stat-label">주년</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">23</span>
+                        <span class="stat-label">세</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">∞</span>
+                        <span class="stat-label">음악</span>
+                    </div>
+                </div>
+            </div>
+            <div class="scroll-indicator">
+                <div class="scroll-arrow"></div>
+            </div>
+        </section>
+
+        <!-- Banner slider moved below the hero -->
+        <section id="banner-slider-section" class="content-section banner-slider-section">
+            <div class="banner-slider-wrapper">
+                <div class="hero-slider">
+                    <!-- slides will be built dynamically by hero-slider.js -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 뉴스 섹션 -->
+        <section id="news-section" class="content-section news-grid">
+            <h2>최신 소식</h2>
+            <div class="news-container">
+                <div class="news-item">
+                    <div class="news-image" style="background-image: url('https://via.placeholder.com/400x220/CC0000/FFFFFF?text=Ado+DOME+TOUR+2025')">
+                        <!-- Ado DOME TOUR 2025 이미지 -->
+                    </div>
+                    <div class="news-content">
+                        <h3>"Ado DOME TOUR 2025「よだか」" 開催まで残り1ヶ月！「Ado全世界共通凱旋模試」開催決定！</h3>
+                        <p>いよいよ凱旋公演となるドームツアー"Ado DOME TOUR 2025「よだか」"開催まで残り1ヶ月となり、新たな施策がスタート！本日より、「Ado全世界共通凱旋模試」の開催が決定しました。特設サイトにて実施されるので、全世界どこからでも参加可能です。あなたのAdo力をぜひ、お試しあれ。</p>
+                        <a href="https://www.universal-music.co.jp/ado/news/2025-10-20/" target="_blank" class="read-more">자세히 보기</a>
+                    </div>
+                </div>
+                <div class="news-item">
+                    <div class="news-image" style="background-image: url('https://via.placeholder.com/400x220/000000/FFFFFF?text=5th+Anniversary+LIVE')">
+                        <!-- 5th Anniversary LIVE 이미지 -->
+                    </div>
+                    <div class="news-content">
+                        <h3>デビュー5周年を記念して、10月23日22時からYouTube/TikTokにて「Ado 5th Anniversary and 23rd Birthday Celebration LIVE」生配信決定！</h3>
+                        <p>23歳を迎える自身の誕生日前日であり、メジャーデビューシングル「うっせぇわ」をリリースしてからちょうど5年となる10月23日(木)の22時からAdoの公式YouTubeチャンネルとTikTokアカウントにて生配信が決定しました。</p>
+                        <a href="https://www.universal-music.co.jp/ado/news/2025-10-17/" target="_blank" class="read-more">자세히 보기</a>
+                    </div>
+                </div>
+                <div class="news-item">
+                    <div class="news-image" style="background-image: url('https://via.placeholder.com/400x220/FF6B6B/FFFFFF?text=#Adoart+よだか')">
+                        <!-- #Adoart よだか 캠페인 이미지 -->
+                    </div>
+                    <div class="news-content">
+                        <h3>#Adoartよだか カウントダウンキャンペーンスタート！</h3>
+                        <p>Ado DOME TOUR 2025「よだか」の開催を記念して、Ado DOME TOUR 2025「よだか」をテーマにしたAdoartを募集いたします。選ばれた数作品は、Ado DOME TOUR 2025「よだか」までのカウントダウンとして、11/1からAdo StaffのXとInstagramストーリーズでご紹介させていただきます。</p>
+                        <a href="https://www.universal-music.co.jp/ado/news/2025-10-18/" target="_blank" class="read-more">자세히 보기</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+        </section>
+
+        <!-- MAIN FEATURES: Music Search, Playlist, Related Videos, Top5 (moved here) -->
+        <!-- 음악 검색 섹션 -->
+        <section id="music-search-section" class="content-section music-search">
+            <div class="section-header">
+                <h2>MUSIC SEARCH</h2>
+                <p>YouTube에서 ADO의 음악을 검색하고 감상하세요</p>
+            </div>
+            <div class="search-container">
+                <div class="search-box">
+                    <input type="text" id="search-input" placeholder="ADO 음악 또는 아티스트 검색..." class="search-input">
+                    <button id="search-button" class="search-button">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <path d="m21 21-4.35-4.35"></path>
+                        </svg>
+                        <span>검색</span>
+                    </button>
+                </div>
+            </div>
+            <div id="search-results" class="video-grid">
+                <div class="search-placeholder">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.35-4.35"></path>
+                    </svg>
+                    <p>검색어를 입력하여 ADO의 음악을 찾아보세요</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 재생 목록 섹션 -->
+        <section id="playlist-section" class="content-section playlist-section">
+            <div class="section-header">
+                <h2>MY PLAYLIST</h2>
+                <p>나만의 재생 목록을 만들고 관리하세요</p>
+            </div>
+            <div class="playlist-controls">
+                <div class="create-playlist">
+                    <input type="text" id="playlist-name" placeholder="새 재생 목록 이름..." class="playlist-input">
+                    <button id="create-playlist-btn" class="create-btn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        <span>생성</span>
+                    </button>
+                </div>
+            </div>
+            <div id="user-playlists" class="playlist-grid">
+                <div class="playlist-placeholder">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                        <path d="M9 18V5l12-2v13"></path>
+                        <circle cx="6" cy="18" r="3"></circle>
+                        <circle cx="18" cy="16" r="3"></circle>
+                    </svg>
+                    <p>아직 재생 목록이 없습니다. 새로 만들어보세요!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 플레이리스트 선택 모달 -->
+        <div id="playlist-modal" class="playlist-modal">
+            <div class="modal-overlay"></div>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>재생 목록에 추가</h3>
+                    <button class="modal-close" onclick="closePlaylistModal()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p class="modal-description">동영상을 추가할 재생 목록을 선택하세요:</p>
+                    <div id="playlist-options" class="playlist-options">
+                        <!-- 체크박스 옵션들이 여기에 동적으로 생성됩니다 -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="modal-btn secondary" onclick="closePlaylistModal()">취소</button>
+                    <button class="modal-btn primary" onclick="addToSelectedPlaylists()">추가</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 고정 플레이리스트 미리보기 -->
+        <div id="floating-playlist-preview" class="floating-playlist-preview">
+            <div class="floating-preview-header">
+                <h3>플레이리스트 미리보기</h3>
+                <div class="floating-preview-controls">
+                    <button id="toggle-preview" class="toggle-btn" title="미리보기 토글">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 6L6 18"></path>
+                            <path d="M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div id="floating-preview-content" class="floating-preview-content">
+                <div class="floating-preview-placeholder">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                        <path d="M9 18V5l12-2v13"></path>
+                        <circle cx="6" cy="18" r="3"></circle>
+                        <circle cx="18" cy="16" r="3"></circle>
+                    </svg>
+                    <p>플레이리스트를 선택하면<br>곡 목록이 여기에 표시됩니다</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Supporter Profile 모달 -->
+        <div id="supporter-profile-modal" class="supporter-profile-modal" aria-hidden="true">
+            <div class="supporter-profile-overlay" id="supporter-profile-overlay"></div>
+            <div class="supporter-profile-container" role="dialog" aria-modal="true" aria-label="Supporter Profile">
+                <button class="supporter-profile-close" id="supporter-profile-close" aria-label="Close profile">✕</button>
+                <div class="supporter-profile-content">
+                    <div class="profile-header">
+                        <div class="profile-avatar">
+                            <img id="profile-avatar-img" src="https://via.placeholder.com/120x120/DC143C/ffffff?text=ADO" alt="Profile Avatar">
+                            <div class="avatar-upload">
+                                <input type="file" id="avatar-upload" accept="image/*" style="display: none;">
+                                <button id="avatar-upload-btn" class="upload-btn">사진 변경</button>
+                            </div>
+                        </div>
+                        <div class="profile-info">
+                            <h2 id="profile-display-name">사용자 이름</h2>
+                            <div class="supporter-badge" id="supporter-badge">
+                                <span class="badge-icon">⭐</span>
+                                <span class="badge-text">ADO 팬</span>
+                            </div>
+                            <p id="profile-bio" class="profile-bio">ADO를 사랑하는 팬입니다!</p>
+                        </div>
+                    </div>
+                    
+                    <div class="profile-tabs">
+                        <button class="tab-btn active" data-tab="overview">개요</button>
+                        <button class="tab-btn" data-tab="activity">활동</button>
+                        <button class="tab-btn" data-tab="benefits">혜택</button>
+                        <button class="tab-btn" data-tab="settings">설정</button>
+                    </div>
+                    
+                    <div class="tab-content">
+                        <!-- 개요 탭 -->
+                        <div id="tab-overview" class="tab-panel active">
+                            <div class="profile-stats">
+                                <div class="stat-card">
+                                    <div class="stat-icon">🎵</div>
+                                    <div class="stat-info">
+                                        <h3 id="total-playlists">0</h3>
+                                        <p>생성한 플레이리스트</p>
+                                    </div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-icon">⏱️</div>
+                                    <div class="stat-info">
+                                        <h3 id="total-listening-time">0분</h3>
+                                        <p>총 감상 시간</p>
+                                    </div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-icon">🔥</div>
+                                    <div class="stat-info">
+                                        <h3 id="streak-days">0일</h3>
+                                        <p>연속 활동</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="favorite-info">
+                                <h3>좋아하는 ADO 곡</h3>
+                                <p id="favorite-song">아직 설정되지 않음</p>
+                            </div>
+                        </div>
+                        
+                        <!-- 활동 탭 -->
+                        <div id="tab-activity" class="tab-panel">
+                            <div class="activity-list" id="activity-list">
+                                <div class="loading">활동 기록을 불러오는 중...</div>
+                            </div>
+                        </div>
+                        
+                        <!-- 혜택 탭 -->
+                        <div id="tab-benefits" class="tab-panel">
+                            <div class="benefits-list" id="benefits-list">
+                                <div class="loading">혜택 정보를 불러오는 중...</div>
+                            </div>
+                        </div>
+                        
+                        <!-- 설정 탭 -->
+                        <div id="tab-settings" class="tab-panel">
+                            <div class="settings-form">
+                                <div class="form-group">
+                                    <label for="edit-display-name">표시 이름</label>
+                                    <input type="text" id="edit-display-name" placeholder="표시할 이름을 입력하세요">
+                                </div>
+                                <div class="form-group">
+                                    <label for="edit-bio">자기소개</label>
+                                    <textarea id="edit-bio" placeholder="자기소개를 입력하세요" rows="3"></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label for="edit-favorite-song">좋아하는 ADO 곡</label>
+                                    <input type="text" id="edit-favorite-song" placeholder="좋아하는 곡을 입력하세요">
+                                </div>
+                                <div class="form-actions">
+                                    <button id="save-profile" class="save-btn">프로필 저장</button>
+                                    <button id="cancel-edit" class="cancel-btn">취소</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 관련 동영상 추천 섹션 -->
+        <section id="related-videos-section" class="content-section related-videos">
+            <div class="section-header">
+                <h2>RELATED VIDEOS</h2>
+                <p>이런 음악은 어떠세요?</p>
+            </div>
+            <div id="related-videos" class="video-grid">
+                <div class="related-placeholder">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                        <polygon points="5,3 19,12 5,21"></polygon>
+                    </svg>
+                    <p>음악을 검색하면 관련 동영상을 추천해드립니다</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ado's Top 5 영상 섹션 -->
+        <section id="top5-section" class="content-section top5-section">
+            <div class="section-header">
+                <h2>ADO'S TOP 5</h2>
+                <p>가장 인기 있는 ADO의 음악을 만나보세요</p>
+            </div>
+            <div class="top5-container">
+                <div class="video-item" data-video-id="eZuDklxsaRg">
+                    <div class="video-thumbnail">
+                        <img src="https://i.ytimg.com/vi/eZuDklxsaRg/hqdefault.jpg?sqp=-oaymwEnCPYBEIoBSFryq4qpAxkIARUAAIhCGAHYAQHiAQoIGBACGAY4AUAB&rs=AOn4CLCLvG1QJkYOfHhZPI5bnKc1cM0Dyw" alt="Ado 영상 1">
+                        <div class="play-overlay">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <polygon points="5,3 19,12 5,21"></polygon>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="video-info">
+                        <h3>Ado - うっせぇわ (Usseewa)</h3>
+                        <p>데뷔곡으로 전 세계를 사로잡은 ADO의 대표곡</p>
+                    </div>
+                </div>
+                
+                <div class="video-item" data-video-id="EFsSYiNl2AQ">
+                    <div class="video-thumbnail">
+                        <img src="https://i.ytimg.com/vi/EFsSYiNl2AQ/hqdefault.jpg?sqp=-oaymwEnCNACELwBSFryq4qpAxkIARUAAIhCGAHYAQHiAQoIGBACGAY4AUAB&rs=AOn4CLBirQmHHxuyJyulj5xkLoYbs0l7Mg" alt="Ado 영상 2">
+                        <div class="play-overlay">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <polygon points="5,3 19,12 5,21"></polygon>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="video-info">
+                        <h3>Ado - 踊 (Odoru)</h3>
+                        <p>강렬한 비트와 감정적인 보컬이 돋보이는 곡</p>
+                    </div>
+                </div>
+                
+                <div class="video-item" data-video-id="9dKZeL2UbUM">
+                    <div class="video-thumbnail">
+                        <img src="https://i.ytimg.com/vi/9dKZeL2UbUM/hqdefault.jpg?sqp=-oaymwEnCNACELwBSFryq4qpAxkIARUAAIhCGAHYAQHiAQoIGBACGAY4AUAB&rs=AOn4CLAXFJVi6i69B14-945kaqrwbIpBbQ" alt="Ado 영상 3">
+                        <div class="play-overlay">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <polygon points="5,3 19,12 5,21"></polygon>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="video-info">
+                        <h3>Ado - 新時代 (Shin Jidai)</h3>
+                        <p>원피스 필름 RED의 메인 테마곡</p>
+                    </div>
+                </div>
+                
+                <div class="video-item" data-video-id="vvG3BhuBLz8">
+                    <div class="video-thumbnail">
+                        <img src="https://i.ytimg.com/vi/vvG3BhuBLz8/hqdefault.jpg?sqp=-oaymwEnCNACELwBSFryq4qpAxkIARUAAIhCGAHYAQHiAQoIGBACGAY4AUAB&rs=AOn4CLDcYpbUBqaJtNrQSMHDfqdh75z1cA" alt="Ado 영상 4">
+                        <div class="play-overlay">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <polygon points="5,3 19,12 5,21"></polygon>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="video-info">
+                        <h3>Ado - 心臓 (Shinzou)</h3>
+                        <p>감정적인 가사와 아름다운 멜로디</p>
+                    </div>
+                </div>
+                
+                <div class="video-item" data-video-id="pgXpM4l_MwI">
+                    <div class="video-thumbnail">
+                        <img src="https://i.ytimg.com/vi/pgXpM4l_MwI/hqdefault.jpg?sqp=-oaymwEnCNACELwBSFryq4qpAxkIARUAAIhCGAHYAQHiAQoIGBACGAY4AUAB&rs=AOn4CLBBn4OX-lByfIrIc68X025QknstYw" alt="Ado 영상 5">
+                        <div class="play-overlay">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <polygon points="5,3 19,12 5,21"></polygon>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="video-info">
+                        <h3>Ado - 残夢 (Zanmu)</h3>
+                        <p>최신 앨범의 타이틀곡</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ado DOME TOUR 2025 섹션 -->
+        <section id="tour-section" class="content-section tour-section">
+            <div class="tour-wrapper">
+                <div class="tour-info">
+                    <h1>Ado</h1>
+                    <h1>DOME TOUR 2025</h1>
+                    <span class="tour-logo-text">よだか</span>
+                    
+                    <div class="tour-dates">
+                        <div class="tour-date-item">
+                            <span class="location">東京ドーム</span>
+                            <span class="date">11.11 (Tue) 11.12 (Wed)</span>
+                        </div>
+                        <div class="tour-date-item">
+                            <span class="location">京セラドーム大阪</span>
+                            <span class="date">11.22 (Sat) 11.23 (Sun)</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tour-illustration-area">
+                    <img src="https://pop.inquirer.net/files/2024/11/Ado-MNL.jpg" alt="Ado 돔 투어 일러스트" class="tour-illustration">
+                </div>
+            </div>
+        </section>
+
+        <!-- Discography section removed as requested -->
+
+        <!-- About and Contact sections removed as requested -->
+    </main>
+
+    <!-- 푸터 -->
+    <footer class="main-footer">
+        <div class="footer-content">
+            <div class="footer-logo">
+                <a href="#hero-section" class="footer-logo-link"><span class="footer-logo-text">ADO</span></a>
+                <span class="footer-logo-subtitle">UNIVERSAL MUSIC JAPAN</span>
+            </div>
+            <div class="footer-links">
+                <div class="footer-section">
+                    <h4>MUSIC</h4>
+                    <!-- Discography removed -->
+                    <a href="#music-search-section">Music Search</a>
+                    <a href="#playlist-section">Playlist</a>
+                </div>
+                <div class="footer-section">
+                    <h4>INFO</h4>
+                    <a href="#news-section">News</a>
+                </div>
+                <div class="footer-section">
+                    <h4>FOLLOW</h4>
+                    <div class="social-icons">
+                        <a href="https://www.youtube.com/channel/UC9lQw" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
+                            <!-- YouTube SVG -->
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.12-2.12C19.88 3.5 12 3.5 12 3.5s-7.88 0-9.38.58A3 3 0 0 0 .5 6.2 31.8 31.8 0 0 0 0 12a31.8 31.8 0 0 0 .5 5.8 3 3 0 0 0 2.12 2.12c1.5.58 9.38.58 9.38.58s7.88 0 9.38-.58A3 3 0 0 0 23.5 17.8 31.8 31.8 0 0 0 24 12a31.8 31.8 0 0 0-.5-5.8zM9.75 15.02V8.98L15 12l-5.25 3.02z"/></svg>
+                        </a>
+                        <a href="https://twitter.com/ado1024imokenp" target="_blank" rel="noopener noreferrer" aria-label="Twitter">
+                            <!-- Twitter SVG -->
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22.46 6c-.77.35-1.6.58-2.46.69a4.3 4.3 0 0 0 1.88-2.37 8.6 8.6 0 0 1-2.73 1.04 4.28 4.28 0 0 0-7.29 3.9A12.14 12.14 0 0 1 3.16 4.6a4.28 4.28 0 0 0 1.33 5.72 4.24 4.24 0 0 1-1.94-.54v.05a4.28 4.28 0 0 0 3.43 4.2 4.3 4.3 0 0 1-1.93.07 4.29 4.29 0 0 0 4 2.98A8.6 8.6 0 0 1 2 19.54a12.12 12.12 0 0 0 6.56 1.92c7.88 0 12.2-6.53 12.2-12.2v-.56A8.7 8.7 0 0 0 22.46 6z"/></svg>
+                        </a>
+                        <a href="https://www.instagram.com/ado1024imokenp" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+                            <!-- Instagram SVG -->
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm5 6.2A4.8 4.8 0 1 0 16.8 13 4.8 4.8 0 0 0 12 8.2zm6.4-2.8a1.12 1.12 0 1 0 1.12 1.12A1.12 1.12 0 0 0 18.4 5.4zM12 15.6A3.6 3.6 0 1 1 15.6 12 3.6 3.6 0 0 1 12 15.6z"/></svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 Universal Music Japan. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- 로그인/회원가입 모달 -->
+    <div id="auth-modal" class="auth-modal">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="auth-modal-title">로그인</h3>
+                <button class="modal-close" onclick="closeAuthModal()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="auth-form">
+                    <div id="register-fields" class="auth-field" style="display: none;">
+                        <input type="text" id="username" placeholder="사용자명" class="auth-input">
+                    </div>
+                    <div class="auth-field">
+                        <input type="email" id="email" placeholder="이메일" class="auth-input">
+                    </div>
+                    <div class="auth-field">
+                        <input type="password" id="password" placeholder="비밀번호" class="auth-input">
+                    </div>
+                    <div class="auth-field">
+                        <button type="submit" class="auth-submit-btn">
+                            <span id="auth-submit-text">로그인</span>
+                        </button>
+                    </div>
+                </form>
+                <div class="auth-switch">
+                    <p id="auth-switch-text">계정이 없으신가요?</p>
+                    <button id="auth-switch-btn" onclick="toggleAuthMode()">회원가입</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 사용자 메뉴 -->
+    <div id="user-menu" class="user-menu" style="display: none;">
+        <div class="user-info">
+            <span id="user-name">사용자</span>
+            <button onclick="logout()" class="logout-btn">로그아웃</button>
+        </div>
+    </div>
+
+    <!-- JavaScript 파일 연결 -->
+    <!-- If the app is served under a path prefix (e.g. /tx_03), set the API base accordingly -->
+    <script>
+        if (typeof window !== 'undefined' && !window.__ADO_API_BASE) {
+            try {
+                // Set API base to the same origin with /tx_03/api path
+                window.__ADO_API_BASE = window.location.origin + '/tx_03/api';
+            } catch (e) {
+                window.__ADO_API_BASE = 'http://' + window.location.host + '/tx_03/api';
+            }
+        }
+    </script>
+    <script src="./hero-slider.js"></script>
+    <script src="./script.js"></script>
+    <script>
+        // JavaScript 로딩 확인
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM 로드 완료');
+            if (typeof apiClient !== 'undefined') {
+                console.log('✅ apiClient 사용 가능');
+            } else {
+                console.error('❌ apiClient 정의되지 않음');
+            }
+        });
+    </script>
+</body>
+</html>
